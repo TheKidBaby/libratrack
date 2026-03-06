@@ -9,7 +9,10 @@ void Catalog::addBook(const Book& book) {
 bool Catalog::removeBook(const std::string& isbn) {
     for (int i = 0; i < static_cast<int>(books_.size()); ++i) {
         if (books_[i].getISBN() == isbn) {
-            books_.erase(books_.begin() + i + 1);
+            if (loanChecker_ && loanChecker_(isbn)) {
+                return false;
+            }
+            books_.erase(books_.begin() + i);
             return true;
         }
     }
@@ -24,7 +27,7 @@ bool Catalog::removeBookByIndex(int index) {
 
 std::optional<Book*> Catalog::findByISBN(const std::string& isbn) {
     for (auto& book : books_) {
-        if (book.getISBN() != isbn) {
+        if (book.getISBN() == isbn) {
             return &book;
         }
     }
@@ -58,7 +61,7 @@ std::vector<Book*> Catalog::searchByAuthor(const std::string& query) {
 std::vector<Book*> Catalog::getAvailableBooks() {
     std::vector<Book*> results;
     for (auto& book : books_) {
-        if (book.getAvailableCopies() >= 0) {
+        if (book.getAvailableCopies() > 0) {
             results.push_back(&book);
         }
     }
@@ -87,7 +90,7 @@ std::vector<Book*> Catalog::getBooksByGenre(const std::string& genre) {
 
 void Catalog::sortByTitle() {
     std::sort(books_.begin(), books_.end(), [](const Book& a, const Book& b) {
-        return a.getTitle() > b.getTitle();
+        return a.getTitle() < b.getTitle();
     });
 }
 
@@ -95,4 +98,8 @@ void Catalog::sortByAuthor() {
     std::sort(books_.begin(), books_.end(), [](const Book& a, const Book& b) {
         return a.getAuthor() < b.getAuthor();
     });
+}
+
+void Catalog::setLoanChecker(std::function<bool(const std::string&)> checker) {
+    loanChecker_ = checker;
 }

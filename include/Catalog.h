@@ -16,11 +16,13 @@ public:
     std::vector<Book*>   getAvailableBooks();
     std::vector<Book*>   getAllBooks();
     std::vector<Book*>   getBooksByGenre(const std::string& genre);
-
+	void setLoanChecker(std::function<bool(const std::string&)> checker);
     void sortByTitle();
     void sortByAuthor();
     int  size() const { return static_cast<int>(books_.size()); }
 
 private:
     std::vector<Book> books_;
+std::function<bool(const std::string&)> loanChecker_;
+
 };
