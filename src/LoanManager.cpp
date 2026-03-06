@@ -27,7 +27,9 @@ std::string LoanManager::checkoutBook(const std::string& isbn,
 
     loans_.emplace_back(loan_id, isbn, member_id, date);
 
-    //           so canBorrow() limit is permanently unenforced
+    book->decrementCopies();
+    member->addLoan(loan_id);
+
     return loan_id;
 }
 
@@ -43,6 +45,11 @@ bool LoanManager::returnBook(const std::string& loan_id,
     Member* member = findMember(loan->getMemberID());
     if (member) {
         member->removeLoan(loan_id);
+    }
+
+    auto book_opt = catalog_.findByISBN(loan->getBookISBN());
+    if (book_opt.has_value()) {
+        book_opt.value()->incrementCopies();
     }
 
     return true;
