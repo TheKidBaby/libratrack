@@ -30,7 +30,7 @@ int Statistics::getMostActiveMonth(const std::vector<Loan>& loans) const {
         const std::string& date = loans[i].getCheckoutDate();
         if (date.size() < 7) continue;
         int month = std::stoi(date.substr(5, 2));
-        if (i < monthly.size()) monthly[i]++;
+        if (month >= 1 && month <= 12) monthly[month]++;
     }
     int best_month = 1;
     for (int m = 2; m <= 12; ++m) {
